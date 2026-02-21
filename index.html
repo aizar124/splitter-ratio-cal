@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Redaman</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- React and ReactDOM -->
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <!-- React Hot Toast -->
+    <script src="https://cdn.jsdelivr.net/npm/react-hot-toast@2.4.1/dist/index.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/react-hot-toast@2.4.1/dist/index.css">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10rem);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .history-item {
+            transition: all 0.3s ease;
+        }
+        .history-item:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-6 bg-black bg-[radial-gradient(ellipse_at_bottom,_rgba(96,165,250,0.35)_0%,_transparent_60%)]"></body>
+    <div id="toast-root"></div>
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <!-- <div class="inline-block p-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl mb-4 shadow-xl">
+                <i class="fa-solid fa-network-wired text-white text-4xl"></i>
+            </div> -->
+            <div class="text-white flex justify-center items-center mx-auto gap-1">
+                <p class="text-xs">by</p>
+                <a href="https://github.com/Vortechlabs" class="text-bold text-blue-400 hover:text-blue-500 "><h2>Zaki</h2></a>&
+                <a href="https://github.com/aizar124" class="text-bold text-blue-400 hover:text-blue-500"><h2>Aizar</h2></a>
+            </div>
+            <h1 class="text-4xl font-bold text-white mb-2">Kalkulator Redaman</h1>
+            <p class="text-gray-300">Hitung redaman kabel fiber optik dengan mudah</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Calculator Column -->
+            <div class="lg:col-span-2">
+                <!-- Input Card -->
+                <div class="glass-card rounded-2xl p-6 mb-6 shadow-2xl">
+                    <h2 class="text-xl font-semibold text-white mb-4">
+                        <i class="fa-solid fa-sliders mr-2 text-blue-400"></i>
+                        Parameter Perhitungan
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Input SFP -->
+                        <div>
+                            <label class="block text-gray-300 text-sm font-medium mb-2">
+                                <i class="fa-solid fa-circle-plus text-green-400 mr-1"></i>
+                                Nilai SFP (dB)
+                            </label>
+                            <div class="relative">
+                                <input type="number" 
+                                       id="sfpInput" 
+                                       min="1" 
+                                       max="19" 
+                                       step="2"
+                                       placeholder="Contoh: 7" 
+                                       class="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">dB</span>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">
+                                <i class="fa-solid fa-info-circle mr-1"></i>
+                                Nilai awal: 1, 3, 5, 7, 9
+                            </p>
+                        </div>
+
+                        <!-- Select Ratio -->
+                        <div>
+                            <label class="block text-gray-300 text-sm font-medium mb-2">
+                                <i class="fa-solid fa-arrow-right-arrow-left text-purple-400 mr-1"></i>
+                                Splitter Ratio
+                            </label>
+                            <select id="ratioSelect" class="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+                                <option value="" disabled selected class="bg-gray-800">Pilih Splitter Ratio</option>
+                                <option value="2" class="bg-gray-800">1:2 (Loss -3 dB)</option>
+                                <option value="4" class="bg-gray-800">1:4 (Loss -7 dB)</option>
+                                <option value="8" class="bg-gray-800">1:8 (Loss -10 dB)</option>
+                                <option value="16" class="bg-gray-800">1:16 (Loss -14 dB)</option>
+                                <option value="32" class="bg-gray-800">1:32 (Loss -17 dB)</option>
+                                <option value="64" class="bg-gray-800">1:64 (Loss -20 dB)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Hitung -->
+                    <button id="hitungBtn" 
+                            class="w-full bg-gradient-to-r from-blue-500 to-blue-950 text-white font-semibold py-3 px-6 rounded-xl hover:from-blue-950 hover:to-blue-600 transform hover:scale-[1.02] transition-all duration-300 shadow-lg">
+                        <i class="fa-solid fa-calculator mr-2"></i>
+                        Hitung Redaman
+                    </button>
+                </div>
+
+                <!-- Hasil Perhitungan Card -->
+                <div id="hasilCard" class="glass-card rounded-2xl p-6 mb-6 shadow-2xl hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-white">
+                            <i class="fa-solid fa-chart-line mr-2 text-green-400"></i>
+                            Hasil Perhitungan
+                        </h2>
+                        <span class="px-3 py-1 bg-blue-500/20 text-blue-300 rounded-full text-xs md:text-sm" id="iterasiBadge">
+                            Iterasi ke-1
+                        </span>
+                    </div>
+
+                    <div class="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
+                        <div class="text-center">
+                            <span class="text-6xl font-bold text-white" id="hasilRedaman">0</span>
+                            <span class="text-gray-400 ml-2 text-xl">dB</span>
+                        </div>
+                        <div class="flex justify-center gap-2 md:gap-6 mt-4 text-xs md:text-sm">
+                            <span class="text-gray-400">
+                                <i class="fa-solid fa-circle-plus text-green-400 mr-1"></i> 
+                                SFP: <span id="sfpTerpakai" class="text-white">0</span> dB
+                            </span>
+                            <span class="text-gray-400">
+                                <i class="fa-solid fa-minus-circle text-red-400 mr-1"></i>
+                                Loss: <span id="lossTerpakai" class="text-white">0</span> dB
+                            </span>
+                            <span class="text-gray-400">
+                                <i class="fa-solid fa-code-branch text-purple-400 mr-1"></i> 
+                                Ratio: <span id="ratioTerpakai" class="text-white">1:2</span>
+                            </span>
+                        </div>
+                        <div class="text-center text-sm text-gray-500 mt-3">
+                            Rumus: <span id="rumusDisplay" class="text-blue-400"></span>
+                        </div>
+                    </div>
+
+                    <!-- Dialog Lanjut/Tidak -->
+                    <div class="flex gap-3">
+                        <button id="lanjutBtn" 
+                                class="flex-1 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 py-3 px-4 rounded-xl hover:bg-emerald-500/30 transition-all duration-300 font-semibold">
+                            <i class="fa-regular fa-circle-check mr-2"></i>
+                            Lanjutkan
+                        </button>
+                        <button id="selesaiBtn" 
+                                class="flex-1 bg-gray-500/20 border border-gray-500/30 text-gray-300 py-3 px-4 rounded-xl hover:bg-gray-500/30 transition-all duration-300 font-semibold">
+                            <i class="fa-regular fa-circle-stop mr-2"></i>
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hasil Akhir Card -->
+                <div id="hasilAkhirCard" class="glass-card rounded-2xl p-6 shadow-2xl hidden">
+                    <h2 class="text-xl font-semibold text-white mb-4">
+                        <i class="fa-solid fa-crown mr-2 text-yellow-400"></i>
+                        Hasil Akhir
+                    </h2>
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-950 rounded-xl p-6 text-white">
+                        <div class="text-center">
+                            <span class="text-6xl font-bold" id="hasilAkhir">0</span>
+                            <span class="ml-2 text-2xl">dB</span>
+                        </div>
+                    </div>
+                    <button id="resetBtn" 
+                            class="w-full mt-4 bg-white/10 text-white font-semibold py-3 px-6 rounded-xl hover:bg-white/20 border border-white/20 transition-all duration-300">
+                        <i class="fa-solid fa-rotate-right mr-2"></i>
+                        Hitung Ulang
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Column -->
+            <div class="lg:col-span-1">
+                <div class="glass-card rounded-2xl p-6 shadow-2xl sticky top-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-white">
+                            <i class="fa-solid fa-clock-rotate-left mr-2 text-blue-400"></i>
+                            History
+                        </h2>
+                        <button id="clearHistoryBtn" class="text-gray-400 hover:text-red-400 transition-colors">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="historyContainer" class="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+                        <!-- History items akan diisi via JavaScript -->
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fa-solid fa-receipt text-4xl mb-2 opacity-50"></i>
+                            <p class="text-sm">Belum ada history</p>
+                        </div>
+                    </div>
+
+                    <!-- Statistik -->
+                    <div class="mt-4 pt-4 border-t border-white/10">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Total perhitungan:</span>
+                            <span class="text-white font-semibold" id="totalPerhitungan">0</span>
+                        </div>
+                        <div class="flex justify-between text-sm mt-1">
+                            <span class="text-gray-400">Rata-rata redaman:</span>
+                            <span class="text-white font-semibold" id="rataRedaman">0 dB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
